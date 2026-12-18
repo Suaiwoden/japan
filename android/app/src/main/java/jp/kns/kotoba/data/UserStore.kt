@@ -53,8 +53,8 @@ class UserStore(context: Context) : SQLiteOpenHelper(context, "user.db", null, 2
         db.execSQL(
             "INSERT INTO mastery(item_id,state,exposures,correct,wrong,due_at,updated_at) VALUES(?,?,?,?,?,?,?) " +
             "ON CONFLICT(item_id) DO UPDATE SET exposures=exposures+1, correct=?, wrong=?, state=MAX(state,?), due_at=?, updated_at=?",
-            arrayOf(itemId, state, 1, if (correct) 1 else 0, if (correct) 0 else 1, due, now,
-                streak, if (correct) 0 else 1, state, due, now)
+            arrayOf(itemId, state.toString(), "1", if (correct) "1" else "0", if (correct) "0" else "1", due.toString(), now.toString(),
+                streak.toString(), if (correct) "0" else "1", state.toString(), due.toString(), now.toString())
         )
     }
 
@@ -73,13 +73,13 @@ class UserStore(context: Context) : SQLiteOpenHelper(context, "user.db", null, 2
         val out = ArrayList<String>()
         readableDatabase.rawQuery(
             "SELECT item_id FROM mastery WHERE state>=3 AND due_at<=? ORDER BY due_at LIMIT 20",
-            arrayOf(now)
+            arrayOf(now.toString())
         ).use { c -> while (c.moveToNext()) out.add(c.getString(0)) }
         return out
     }
 
     fun dueCount(now: Long = System.currentTimeMillis()): Int =
-        readableDatabase.rawQuery("SELECT COUNT(*) FROM mastery WHERE state>=3 AND due_at<=?", arrayOf(now)).use { c ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM mastery WHERE state>=3 AND due_at<=?", arrayOf(now.toString())).use { c ->
             if (c.moveToFirst()) c.getInt(0) else 0
         }
 
@@ -87,7 +87,7 @@ class UserStore(context: Context) : SQLiteOpenHelper(context, "user.db", null, 2
         writableDatabase.execSQL(
             "INSERT INTO unit_progress(unit_id,status,updated_at) VALUES(?,?,?) " +
             "ON CONFLICT(unit_id) DO UPDATE SET status='done', updated_at=?",
-            arrayOf(unitId, "done", System.currentTimeMillis(), System.currentTimeMillis())
+            arrayOf(unitId, "done", System.currentTimeMillis().toString(), System.currentTimeMillis().toString())
         )
     }
 
