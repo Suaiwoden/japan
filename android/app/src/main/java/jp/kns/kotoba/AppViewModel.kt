@@ -35,6 +35,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var quizTotal by mutableStateOf(0)
     var learned by mutableStateOf(0)
     var unitDone by mutableStateOf(false)
+    var currentUnit by mutableStateOf(LessonEngine.UNIT_KUDAMONO)
+    var isReview by mutableStateOf(false)
+    var dueCount by mutableStateOf(0)
 
     val step: LessonStep? get() = steps.getOrNull(index)
 
@@ -46,7 +49,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 user = UserStore(getApplication())
                 player = AudioPlayer(getApplication())
                 learned = user.learnedCount()
-                unitDone = user.isUnitDone(LessonEngine.UNIT_ID)
+                unitDone = user.isUnitDone(LessonEngine.UNIT_KUDAMONO)
+                dueCount = user.dueCount()
                 screen = Screen.Home
             } catch (e: Exception) {
                 error = e.message ?: "install failed"
@@ -54,8 +58,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun startLesson() {
-        steps = LessonEngine.build(repo)
+    fun startUnit(unit: String) {
+        currentUnit = unit; isReview = false
+        steps = LessonEngine.build(repo, unit)
+        index = 0; answered = null; score = 0
+        quizTotal = steps.count { it is LessonStep.Quiz }
+        screen = Screen.Lesson
+    }
+
+    fun startReview() {
+        val due = user.dueItems()
+        if (due.isEmpty()) return
+        isReview = true
+        steps = LessonEngine.buildReview(repo, due)
         index = 0; answered = null; score = 0
         quizTotal = steps.count { it is LessonStep.Quiz }
         screen = Screen.Lesson
@@ -87,15 +102,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (index < steps.size - 1) {
             index++
         } else {
-            user.setUnitDone(LessonEngine.UNIT_ID)
+            if (!isReview) user.setUnitDone(currentUnit)
             learned = user.learnedCount()
-            unitDone = true
+            dueCount = user.dueCount()
+            unitDone = user.isUnitDone(LessonEngine.UNIT_KUDAMONO)
             screen = Screen.Result
         }
     }
 
     fun toggleSlow() { slow = !slow }
-    fun goHome() { player.stop(); learned = user.learnedCount(); screen = Screen.Home }
+    fun goHome() { player.stop(); learned = user.learnedCount(); dueCount = user.dueCount(); screen = Screen.Home }
     fun openLexicon() { screen = Screen.Lexicon }
     fun openSettings() { screen = Screen.Settings }
     fun resetData() { user.reset(); learned = 0; unitDone = false }

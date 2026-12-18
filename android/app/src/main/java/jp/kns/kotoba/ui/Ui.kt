@@ -23,6 +23,7 @@ import jp.kns.kotoba.AppViewModel
 import jp.kns.kotoba.Screen
 import jp.kns.kotoba.data.ContentRepository
 import jp.kns.kotoba.data.LessonStep
+import jp.kns.kotoba.lesson.LessonEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -81,14 +82,16 @@ private fun Home(vm: AppViewModel) {
         Text("ことばの世界", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink)
         Text("おとと えで せかいを しろう", fontSize = 14.sp, color = Soft, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(24.dp))
+        UnitCard("くだもの", "えを 見て きく", vm.unitDone) { vm.startUnit("kudamono") }
+        Spacer(Modifier.height(12.dp))
+        UnitCard("おと", "あ い う え お", vm.user.isUnitDone("oto")) { vm.startUnit("oto") }
+        Spacer(Modifier.height(12.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
-                Text("くだもの", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text(if (vm.unitDone) "もう一度学ぶ" else "はじめて学ぶ", fontSize = 14.sp, color = Soft)
+                Text("ふくしゅう", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(if (vm.dueCount > 0) "いま ${vm.dueCount} こ" else "いま は ないよ", fontSize = 14.sp, color = Soft)
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = { vm.startLesson() }, colors = ButtonDefaults.buttonColors(containerColor = Leaf)) {
-                    Text(if (vm.unitDone) "もういちど" else "はじめる")
-                }
+                Button(onClick = { vm.startReview() }, enabled = vm.dueCount > 0, colors = ButtonDefaults.buttonColors(containerColor = Leaf)) { Text("ふくしゅうする") }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -102,12 +105,24 @@ private fun Home(vm: AppViewModel) {
 }
 
 @Composable
+private fun UnitCard(title: String, sub: String, done: Boolean, onStart: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text(sub, fontSize = 14.sp, color = Soft)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Leaf)) { Text(if (done) "もういちど" else "はじめる") }
+        }
+    }
+}
+
+@Composable
 private fun Lesson(vm: AppViewModel) {
     val step = vm.step ?: return
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("←", fontSize = 24.sp, color = Leaf, modifier = Modifier.clickable { vm.goHome() }.padding(end = 12.dp))
-            Text("くだもの", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+            Text(if (vm.isReview) "ふくしゅう" else LessonEngine.unitTitle(vm.currentUnit), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
             Text("${vm.index + 1}/${vm.steps.size}", fontSize = 14.sp, color = Soft)
         }
         Spacer(Modifier.height(12.dp))

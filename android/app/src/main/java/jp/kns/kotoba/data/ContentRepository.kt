@@ -11,6 +11,7 @@ class ContentRepository(private val packDir: File) {
     )
 
     fun words(): List<Item> = queryItems("kind='word' ORDER BY stage, item_id")
+    fun wordsByUnit(unit: String): List<Item> = queryItems("kind='word' AND unit='$unit' ORDER BY item_id")
     fun sentences(): List<Item> = queryItems("kind='sentence' ORDER BY item_id")
     fun item(id: String): Item? = queryItems("item_id='$id'").firstOrNull()
 

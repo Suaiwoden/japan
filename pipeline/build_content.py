@@ -146,6 +146,25 @@ def draw_other(key, variant="main"):
         circle(d, 256, 256, 120, (180, 180, 180))
     return im
 
+def draw_kana(key, variant="main"):
+    from PIL import ImageFont
+    bg = {"main": (250, 246, 238), "alt": (238, 244, 235), "ctx": (244, 238, 244)}.get(variant, (250, 246, 238))
+    im, d = canvas(bg)
+    char = key.split(".")[-1]
+    # 口型示意
+    mouths = {"a": (150, 110), "i": (170, 40), "u": (80, 70), "e": (130, 75), "o": (110, 110)}
+    mw, mh = mouths.get(char, (120, 90))
+    cx, cy = 256, 360
+    d.ellipse([cx-mw, cy-mh, cx+mw, cy+mh], fill=(200, 120, 110), outline=(150, 80, 70), width=5)
+    try:
+        font = ImageFont.truetype(os.path.expanduser("~/.fonts/msyh.ttf"), 200)
+        d.text((256, 150), char, font=font, fill=(58, 58, 50), anchor="mm")
+    except Exception:
+        pass
+    return im
+
+KANA_KEYS = {"ja.kana.a", "ja.kana.i", "ja.kana.u", "ja.kana.e", "ja.kana.o"}
+
 FRUIT_KEYS = {"ja.word.ringo": "ringo", "ja.word.mikan": "mikan", "ja.word.banana": "banana",
               "ja.word.ichigo": "ichigo", "ja.word.budou": "budou", "ja.word.momo": "momo",
               "ja.word.nashi": "nashi", "ja.word.suika": "suika"}
@@ -162,7 +181,7 @@ def main():
     db.executescript("""
     CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
     CREATE TABLE license(license_id TEXT PRIMARY KEY, name TEXT, url TEXT, allow_redistribute INT, allow_modify INT, attribution_required INT);
-    CREATE TABLE item(item_id TEXT PRIMARY KEY, kind TEXT, ja TEXT, reading TEXT, pos TEXT, stage INT, domain TEXT, register TEXT, gloss_ja_simple TEXT, audio_primary TEXT, image_primary TEXT, license_id TEXT, status TEXT);
+    CREATE TABLE item(item_id TEXT PRIMARY KEY, kind TEXT, ja TEXT, reading TEXT, pos TEXT, stage INT, domain TEXT, register TEXT, gloss_ja_simple TEXT, audio_primary TEXT, image_primary TEXT, license_id TEXT, status TEXT, unit TEXT);
     CREATE TABLE media(media_id TEXT PRIMARY KEY, type TEXT, path TEXT, sha256 TEXT, bytes INT, variant TEXT, license_id TEXT);
     CREATE TABLE item_media(item_id TEXT, media_id TEXT, role TEXT, variant TEXT, PRIMARY KEY(item_id, media_id, role));
     CREATE TABLE scene(scene_id TEXT PRIMARY KEY, title_ja TEXT, place_id TEXT, stage INT, bg TEXT);
@@ -203,6 +222,8 @@ def main():
         for v in variants:
             if iid in FRUIT_KEYS:
                 im = draw_fruit(FRUIT_KEYS[iid], v)
+            elif iid in KANA_KEYS:
+                im = draw_kana(iid, v)
             else:
                 im = draw_other(key, v)
             rel = f"images/{key}_{v}.webp"
@@ -210,10 +231,10 @@ def main():
             mid = add_media(f"med.{key}.{v}", "image", rel, v, "placeholder-self")
             db.execute("INSERT INTO item_media VALUES(?,?,?,?)", (iid, mid, "main" if img_primary is None else "alt", v))
             if img_primary is None: img_primary = rel
-        db.execute("INSERT INTO item VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        db.execute("INSERT INTO item VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (iid, it["kind"], it["ja"], it["reading"], it["pos"], int(it["stage"]),
                     it["domain"], it["register"], it["gloss_ja_simple"], a_norm, img_primary,
-                    "placeholder-self", "reviewed-placeholder"))
+                    "placeholder-self", "reviewed-placeholder", it["unit"]))
 
     # 句子（作为 sentence item）+ 音频 + 场景
     for s in sents:
@@ -221,9 +242,9 @@ def main():
         a = f"audio/sent/{key}.ogg"
         synth(s["ja"], os.path.join(PACKDIR, a), 1.0)
         mid = add_media(f"med.{sid}.audio", "audio", a, "normal", "openjtalk-mei")
-        db.execute("INSERT INTO item VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        db.execute("INSERT INTO item VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (sid, "sentence", s["ja"], s["reading"], "sentence", int(s["stage"]),
-                    "dialog", s["register"], "", a, "", "openjtalk-mei", "reviewed-placeholder"))
+                    "dialog", s["register"], "", a, "", "openjtalk-mei", "reviewed-placeholder", s["unit"]))
         db.execute("INSERT INTO item_media VALUES(?,?,?,?)", (sid, mid, "audio_word", "normal"))
         for ref in s["items"].split(";"):
             if ref: db.execute("INSERT OR IGNORE INTO relation VALUES(?,?,?,?)", (sid, ref, "uses", 1.0))
