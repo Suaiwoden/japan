@@ -1,0 +1,25 @@
+sent_id,ja,reading,scene_id,stage,items,register
+ja.sent.001,これは りんごです。,これは りんごです。,kitchen,2,ja.word.ringo,polite
+ja.sent.002,りんごを たべます。,りんごを たべます。,kitchen,2,ja.word.ringo;ja.verb.taberu,polite
+ja.sent.003,りんごは あかいです。,りんごは あかいです。,kitchen,2,ja.word.ringo;ja.word.akai,polite
+ja.sent.004,これは みかんです。,これは みかんです。,shop,2,ja.word.mikan,polite
+ja.sent.005,みかんを とります。,みかんを とります。,shop,2,ja.word.mikan;ja.verb.toru,polite
+ja.sent.006,みかんは あまいです。,みかんは あまいです。,shop,2,ja.word.mikan;ja.word.amai,polite
+ja.sent.007,これは バナナです。,これは バナナです。,shop,2,ja.word.banana,polite
+ja.sent.008,バナナは きいろいです。,バナナは きいろいです。,shop,2,ja.word.banana;ja.word.kiiroi,polite
+ja.sent.009,バナナを たべます。,バナナを たべます。,kitchen,2,ja.word.banana;ja.verb.taberu,polite
+ja.sent.010,これは いちごです。,これは いちごです。,shop,2,ja.word.ichigo,polite
+ja.sent.011,いちごは あかいです。,いちごは あかいです。,shop,2,ja.word.ichigo;ja.word.akai,polite
+ja.sent.012,いちごが すきです。,いちごが すきです。,park,2,ja.word.ichigo,polite
+ja.sent.013,これは ぶどうです。,これは ぶどうです。,shop,2,ja.word.budou,polite
+ja.sent.014,ぶどうを たべます。,ぶどうを たべます。,park,2,ja.word.budou;ja.verb.taberu,polite
+ja.sent.015,これは ももです。,これは ももです。,shop,2,ja.word.momo,polite
+ja.sent.016,ももは あまいです。,ももは あまいです。,kitchen,2,ja.word.momo;ja.word.amai,polite
+ja.sent.017,これは なしです。,これは なしです。,shop,2,ja.word.nashi,polite
+ja.sent.018,なしを とります。,なしを とります。,shop,2,ja.word.nashi;ja.verb.toru,polite
+ja.sent.019,これは すいかです。,これは すいかです。,shop,2,ja.word.suika,polite
+ja.sent.020,すいかを たべます。,すいかを たべます。,park,2,ja.word.suika;ja.verb.taberu,polite
+ja.sent.021,すいかは おおきいです。,すいかは おおきいです。,park,2,ja.word.suika,polite
+ja.sent.022,くだものは おいしいです。,くだものは おいしいです。,kitchen,2,ja.word.oishii,polite
+ja.sent.023,りんごを とって ください。,りんごを とって ください。,shop,3,ja.word.ringo;ja.verb.toru,polite
+ja.sent.024,いっしょに たべませんか。,いっしょに たべませんか。,park,3,ja.verb.taberu,polite

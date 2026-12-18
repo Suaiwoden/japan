@@ -1,0 +1,7 @@
+tools/models/
+tools/probe_out/*.wav
+.venv-ja/
+android/.gradle/
+android/build/
+android/app/build/
+pipeline/build/

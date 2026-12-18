@@ -1,0 +1,15 @@
+item_id,kind,ja,reading,pos,stage,domain,register,gloss_ja_simple
+ja.word.ringo,word,りんご,りんご,noun,2,food,casual,あかい くだもの
+ja.word.mikan,word,みかん,みかん,noun,2,food,casual,ちいさい あまい くだもの
+ja.word.banana,word,バナナ,バナナ,noun,2,food,casual,ながい きいろい くだもの
+ja.word.ichigo,word,いちご,いちご,noun,2,food,casual,ちいさい あかい くだもの
+ja.word.budou,word,ぶどう,ぶどう,noun,2,food,casual,まるい くだものが たくさん
+ja.word.momo,word,もも,もも,noun,2,food,casual,やわらかい あまい くだもの
+ja.word.nashi,word,なし,なし,noun,2,food,casual,まるい くだもの
+ja.word.suika,word,すいか,すいか,noun,2,food,casual,おおきい みずが おおい くだもの
+ja.word.oishii,word,おいしい,おいしい,adj,2,food,casual,たべると きもちが いい
+ja.word.akai,word,あかい,あかい,adj,2,color,casual,りんごの いろ
+ja.word.kiiroi,word,きいろい,きいろい,adj,2,color,casual,バナナの いろ
+ja.word.amai,word,あまい,あまい,adj,2,taste,casual,さとうの あじ
+ja.verb.taberu,word,たべる,たべる,verb,3,action,casual,たべものを くちにいれる
+ja.verb.toru,word,とる,とる,verb,3,action,casual,てで もつ
